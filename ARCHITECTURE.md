@@ -863,7 +863,7 @@ An example of reacting to the registry: a vault that pulls deposits out of a pro
 
 - `OverwatchClient(baseUrl, apiKey?)`: `protocols()`, `protocol(slug)`, `events({severity, since})`,
   `scoreHistory(slug)`.
-- `verifyWebhook(rawBody, signature, secret)`: recomputes the HMAC with Web Crypto and compares.
+- `verifyWebhook(rawBody, signature, secret)`: checks the HMAC with Web Crypto's `subtle.verify`, which compares in constant time.
 - Registry helpers: program IDs, `RED_MASK`, `GRADES`, `protocolIdBytes(slug)` (sha256), `configPda`, `riskPda`,
   `decodeRiskRecord`, `fetchRiskRecord(rpcUrl, slug)`.
 - `tx`: `RegistryIx` (`upsertRisk`, admin instructions) and `VaultIx` (`deposit`, `withdraw`, `allocate`,
@@ -1008,8 +1008,7 @@ variable as a build argument (`RAILWAY_DOCKERFILE_PATH=Dockerfile.worker`). Keyp
 - The registry's stale-update check uses `>=` (an update at the same `last_event_slot` is accepted), while the project
   rules say history must strictly move forward (`>`). Decide and align code, tests and docs.
 - Webhook signatures carry no timestamp, so replays are possible; a webhook can be deleted but its secret cannot be
-  rotated, and the test-fire payload has a different shape from real alerts.
-- The SDK's `verifyWebhook` compares signatures in non-constant time.
+  rotated.
 - The first request to a fresh Vercel instance is slow; the cause is not fully pinned down.
 - The indexer and bot must run as single instances; there is no leader election.
 - Without the devnet publisher keypair, onchain publishing is off.

@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./net": "./src/net.ts",
     "./siws": "./src/siws.ts",
-    "./plans": "./src/plans.ts"
+    "./plans": "./src/plans.ts",
+    "./webhook": "./src/webhook.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",

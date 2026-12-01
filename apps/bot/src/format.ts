@@ -43,25 +43,8 @@ export function emailHtml(a: AlertInput, site: string): { subject: string; html:
   };
 }
 
-export function webhookPayload(a: AlertInput & { id: number; detectedAt: string; slot: number | null }) {
-  return {
-    version: "2026-10-11",
-    event: {
-      id: a.id,
-      protocol: a.slug,
-      protocol_name: a.name,
-      type: a.type,
-      severity: a.severity,
-      title: a.title,
-      explanation: a.explanation,
-      labels: a.labels,
-      tx_signature: a.txSignature,
-      slot: a.slot,
-      network: a.network,
-      detected_at: a.detectedAt,
-    },
-  };
-}
+// shared with the web app's test button, so both send the same shape
+export { webhookPayload } from "@overwatch/core/webhook";
 
 /** Exponential backoff for retries: 10s, 20s, 40s, 80s, 160s; give up after 6 attempts. */
 export const MAX_ATTEMPTS = 6;
