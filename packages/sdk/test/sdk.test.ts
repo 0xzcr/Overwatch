@@ -43,5 +43,10 @@ describe("sdk", () => {
     const sig = createHmac("sha256", "s3cret").update(body).digest("hex");
     expect(await verifyWebhook(body, sig, "s3cret")).toBe(true);
     expect(await verifyWebhook(body, sig, "nope")).toBe(false);
+    expect(await verifyWebhook(body, sig.toUpperCase(), "s3cret")).toBe(true);
+    expect(await verifyWebhook('{"a":2}', sig, "s3cret")).toBe(false);
+    expect(await verifyWebhook(body, sig.slice(0, 62), "s3cret")).toBe(false);
+    expect(await verifyWebhook(body, "zz" + sig.slice(2), "s3cret")).toBe(false);
+    expect(await verifyWebhook(body, undefined as unknown as string, "s3cret")).toBe(false);
   });
 });

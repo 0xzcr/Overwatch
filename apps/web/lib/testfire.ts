@@ -1,5 +1,6 @@
 import "server-only";
 import { webhookUrlProblem } from "@overwatch/core/net";
+import { webhookPayload } from "@overwatch/core/webhook";
 import { signPayload } from "./webhook";
 
 /** Sends a signed sample alert to a webhook and reports what the receiver answered. Shared by every test button. */
@@ -10,16 +11,23 @@ export async function testFire(
   // Re-checked at send time: the host's DNS may have changed since the webhook was created.
   const bad = await webhookUrlProblem(target);
   if (bad) return { delivered: false, error: `refused: url ${bad}` };
+  // the same shape as a real alert, plus `test: true` so receivers can tell it apart
   const payload = JSON.stringify({
     test: true,
-    event: {
+    ...webhookPayload({
+      id: 0,
+      slug: "example",
+      name: "Example protocol",
       type: "GRADE_LOWERED",
       severity: "CRITICAL",
-      protocol: "example",
       title: "Test alert from Overwatch",
       explanation: "If you can read this, your webhook works.",
-      detected_at: new Date().toISOString(),
-    },
+      labels: [],
+      txSignature: null,
+      slot: null,
+      network: "mainnet",
+      detectedAt: new Date().toISOString(),
+    }),
   });
   try {
     const r = await fetch(target, {

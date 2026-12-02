@@ -29,14 +29,17 @@ export class OverwatchClient {
 
 /** Verify an `x-overwatch-signature` webhook header (HMAC-SHA256 hex of the raw body). */
 export async function verifyWebhook(rawBody: string, signature: string, secret: string): Promise<boolean> {
+  // headers can be missing or repeated at runtime, whatever the type says
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/i.test(signature)) return false;
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"],
+    ["verify"],
   );
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody)));
-  const hex = [...mac].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return hex.length === signature.length && hex.split("").every((c, i) => c === signature[i]);
+  const expected = Uint8Array.from(signature.match(/../g)!, (pair) => parseInt(pair, 16));
+  // subtle.verify compares in constant time; comparing hex strings character by character
+  // returns sooner the earlier they differ, which leaks how much of a forged signature is right
+  return crypto.subtle.verify("HMAC", key, expected, new TextEncoder().encode(rawBody));
 }
